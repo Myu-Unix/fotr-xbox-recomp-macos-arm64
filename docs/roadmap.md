@@ -56,8 +56,6 @@ to these items by name. Details live in the linked docs.
   play-test speed-dependent logic (the 30 Hz tick count, per-frame factors) before making it the default ([runtime.md](runtime.md#frame-rate-30-fps-by-design-60-fps-as-an-option-2026-12-15)).
 - **Play-through** to the end (the native renderer itself is accepted).
 - **Music** (`scenes\Media\Music1-3.xpa`, restored 2026-12-15 after a lost extraction): confirm by ear in Bag End.
-- **Gandalf's lips** don't move at the start of Bag End: the `speak` animation starts and reports success
-  ([runtime.md](runtime.md#open-gandalfs-lips-2026-12-15)).
 
 **Native renderer (accepted 2026-12-16; improvements only)**
 - **Performance**: the pusher on the game's thread (665 M methods per minute of play); a Vulkan swapchain instead
@@ -127,7 +125,9 @@ Drawn up 2026-12-15. ⬜ open · ✅ done. **Blocker**: must be done before the 
   option marked experimental in the README, `fotr.ini` and the F2 menu.
 - ⬜ *should* · A play-through to the end, with the open issues recorded in the README (the native renderer itself
   was accepted 2026-12-16).
-- ⬜ *should* · [Gandalf's lips](#open-work) at the start of Bag End.
+- ✅ *should* · Lip sync: Gandalf's and Frodo's lips move in the opening cutscene. The game drives the jaw from
+  DSOUND's output levels, which the EP's meters provide; the runtime now writes them ([runtime.md](runtime.md#lip-sync-the-eps-output-meters-2026-12-20), 2026-12-20).
+  Compared with the console by eye: pending.
 - ⬜ *should* · Shader and pipeline disk cache ([Performance](#open-work)): the 20-180 ms stutters at area loads are the first thing players will
   notice.
 

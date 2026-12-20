@@ -188,7 +188,6 @@ Say what you did and what happened, and attach:
 
 - Nobody has played the game to the end on the port yet: later areas may have problems no one has seen.
 - Saves are not safe (see Status). A damaged save stops the game at boot.
-- Gandalf's lips don't move at the start of Bag End.
 - Short stutters (20-180 ms) the first time an area or effect is drawn.
 - The renderer draws at the game's own resolution only (640x480, scaled to the window).
 

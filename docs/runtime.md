@@ -618,6 +618,8 @@ it (read for the hardware's rules, not copied); the code is new.
   DSOUND later reads X memory 0x80-0xC5 once, and reads and writes EP program memory (0x1AB-0x1BA), which the EP's
   boot loaded from scratch. Everything else the GP wrote to scratch in that run was its effects' delay lines.
   So the stand-in is the DSPs' memories, the boot load (2048 words of scratch into P memory) and the mailbox copy.
+  The stand-in also writes the EP's analog output meters (peak and RMS per 256 samples, EP P 0x1AB-0x1AE), which
+  `GetOutputLevels` reads and the game's lip sync uses ([Lip sync](#lip-sync-the-eps-output-meters-2026-12-20)).
 - **Output**: the 32 mixbins down to stereo by DSOUND's bin numbering (0-5 speakers, 6-9 the 3D crosstalk
   submixes, the centre at -3 dB, the LFE left out), 48 kHz through SDL3, paced against the device queue as xemu
   does (one to three device buffers queued). The effects themselves (I3DL2 reverb on bin 10, the game's effect
@@ -741,7 +743,7 @@ names relative to `ObDosDevicesDirectory()`. Code discovery missed two functions
 both kinds; see the roadmap.
 
 That run stopped loading Bag End, in DSOUND's C++ wrapper code called on a buffer object the runtime had created.
-It was resolved the same day by keeping all of DSOUND lifted on an emulated APU ([Audio](#audio-dsound-lifted-on-xemus-apu-fotr_audioxemu-2026-12-15)).
+It was resolved the same day by keeping all of DSOUND lifted on an emulated APU ([Audio](#audio-the-ports-own-apu-fotr_audionative-runtimeaudio-2026-12-15)).
 
 ## C++ exceptions and save signing (2026-12-15)
 
@@ -754,12 +756,36 @@ It was resolved the same day by keeping all of DSOUND lifted on an emulated APU 
 - **`XcSHAInit/Update/Final`** (SHA-1) are implemented: the first play-test stopped on them when the game signed a
   save. Checked against the standard SHA-1 test vectors.
 
-## Open: Gandalf's lips (2026-12-15)
+## Lip sync: the EP's output meters (2026-12-20)
 
-Reported by the user: Gandalf's lips do not move at the start of Bag End. Observed with probes in the lifted C: the
-dialog code starts the `speak` animation on `jaw_bone` (`0x9B4C0` → `0x171B0` → layer `0x16FE0`, play `0x15500`),
-and it reports success. Not yet known: whether the jaw layer's pose is evaluated and reaches the skinning matrices,
-or is lost in rendering.
+Reported by the user: in the opening Bag End cutscene Gandalf's and Frodo's lips do not move; on a real Xbox (the
+user's console and disc) they do. Observed with temporary probes in the lifted C and in the EP's DSP code:
+
+- **The jaw is driven by the output level, not by keyframes.** A dialog line (`0x9B4C0`) plays the speaker's `speak`
+  animation on `jaw_bone` through the composite layer's play (`0x171B0`) and the leaf's (`0x15500`). Its descriptor
+  carries a pointer (descriptor +0x64, layer +0x80) to three floats in the character (+0x5F4): min and max in dB and a
+  rate (Frodo -7, -4, 5; `GandalfIGC1` -6, -2, 5). With it set, the layer update (`0x14BD0`, from `0x14CE5`) takes
+  `level = 0x8B430()`, `dB = 10 log10(level)`, phase = (dB - min)/(max - min) clamped to 0-1, rises to it at once
+  and falls by `exp(-dt rate)`, and picks the jaw keyframes from the phase (`0x12DD20`).
+- **The level is `IDirectSound_GetOutputLevels`.** `0x8B430` adds the left and right analog RMS of `DSOUTPUTLEVELS`
+  and scales by 2^-21. `CDirectSound_GetOutputLevels` (`0x16FCD9`) copies 16 words from `0xFE85A6AC`, the EP's P
+  memory 0x1AB-0x1BA, and zeroes the peaks when asked to. It is the only caller of `GetOutputLevels`.
+- **The EP's program computes them** (disassembled from the EP's P memory after boot, with xemu's DSP56300
+  disassembler built locally): for each EP frame of 256 samples of the analog stereo output (X 0x400 left, 0x500
+  right) the peak (largest magnitude) and the RMS (sum of squares / 256, then a 23-step bit-by-bit square root),
+  24-bit fractions, at X 0x62F-0x632 (peak L, peak R, RMS L, RMS R; P 0x3E4-0x438). Command 0xF copies them to
+  P 0x1AB-0x1AE (handler P 0x1DE). The digital meters (0x1AF-0x1BA) come from the AC-3 side, which the game does not
+  read.
+- **Cause:** the port stands in for the DSPs without running them, so the meters stayed 0, the level was 0, the
+  phase stayed 0 and the jaw closed (keyframe index frozen while the body layer's advanced).
+- **Fix** (`runtime/audio/apu.c`, `output_levels`): every 256 output samples the runtime writes the peak and RMS of
+  what it plays to EP P 0x1AB-0x1AE, in the EP's format. With it, during the opening cutscene (Frodo047, Gandalf059,
+  ...) the jaw phase covers 0-1: open on loud syllables, closing over 0.1-0.2 s. Whether the amount of opening
+  matches the console is for the user's eyes; the output level here was within about 1 dB of xemu's ([Audio](#audio-the-ports-own-apu-fotr_audionative-runtimeaudio-2026-12-15)).
+
+Also observed: a scripted run that presses a button while a cutscene line plays skips the line, and skipping the
+last queued line ends the cinematic (`0x9C7E0` → `0xAB8C0`, the script's `EnableCinemaMode` callback). A new game
+needs only one START (`FOTR_PAD="300:10,302:0"`); a second press during the opening cutscene skips it.
 
 ## Validation: a non-leaf chain end to end (`make test`, `tests/chain_test.c`)
 

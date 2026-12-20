@@ -178,6 +178,27 @@ static void throttle(void) {
     if (q >= 0) next += (q > (queued_low + queued_high) / 2) - (q < (queued_low + queued_high) / 2);
 }
 
+/* The analog output meters, as the EP's program keeps them (observed in its code, EP P 0x3E4-0x438): for each EP
+ * frame of 256 stereo samples, the peak (largest magnitude) and the RMS (square root of the mean square), 24-bit
+ * fractions (0x800000 = 1.0), copied to P memory 0x1AB-0x1AE (left peak, right peak, left RMS, right RMS) by its
+ * command 0xF (P 0x1DE). DSOUND's GetOutputLevels (0x16FCD9) copies P 0x1AB-0x1BA to DSOUTPUTLEVELS; the game's lip
+ * sync turns the RMS sum into a jaw opening (0x8B430, 0x14CE5). The digital meters (0x1AF-0x1BA, the AC-3
+ * encoder's) stay 0. Lock held. */
+static void output_levels(void) {
+    uint32_t *m = &g_apu.ep.p[0x1AB];
+    for (int c = 0; c < 2; c++) {
+        double sq = 0;
+        int peak = 0;
+        for (int i = 0; i < 8 * APU_FRAME; i++) {
+            int v = out_buf[i][c] < 0 ? -out_buf[i][c] : out_buf[i][c];
+            if (v > peak) peak = v;
+            sq += (double)v * v;
+        }
+        m[c] = (uint32_t)peak << 8;
+        m[2 + c] = (uint32_t)(sqrt(sq / (8 * APU_FRAME)) * 256.0);
+    }
+}
+
 static void frame(void) {
     static float mix[APU_BINS][APU_FRAME];
     memset(mix, 0, sizeof mix);
@@ -191,6 +212,7 @@ static void frame(void) {
         out_buf[off + i][0] = (int16_t)(l * 32767); out_buf[off + i][1] = (int16_t)(r * 32767);
     }
     if (g_apu.frames % 8 == 7) {
+        output_levels();
         if (stream) SDL_PutAudioStreamData(stream, out_buf, sizeof out_buf);
         apu_wav_tap(&out_buf[0][0], 8 * APU_FRAME);
     }
