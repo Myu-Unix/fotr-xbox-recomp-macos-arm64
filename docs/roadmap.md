@@ -139,6 +139,9 @@ Drawn up 2026-12-15. ⬜ open · ✅ done. **Blocker**: must be done before the 
 - ⬜ *should* · An `.app` bundle or at least a working directory independent of the current folder. Since 2026-12-20
   the port also runs from another folder given the disc's path (`build/bin/fotr path/to/unpackedISO`; the hard disk
   folder is created with its parents), but `fotr.ini`, `build/hdd` and `build/mods` are still relative to it.
+  Since 2026-12-20 `make app` (`tools/make_app.sh`) makes a Dock launcher, `~/Applications/FOTR.app`: a script that
+  runs `build/bin/fotr` from the repository's folder. Still open: a self-contained bundle (binary, libraries, its own
+  settings and saves folder) for players who don't build from source.
 - ⬜ *should* · A known-issues list and a "how to report a bug" section (what to attach: `build/hang-*.log`, the
   terminal output, `fotr.ini`).
 - ⬜ *later* · Continuous integration: `make test` on each push (needs no game data).

@@ -125,7 +125,8 @@ build/bin/fotr
 ```
 
 Run it from the repository's folder: the settings file `fotr.ini` and the Xbox hard disk (saves) are kept relative
-to the current folder. A window opens; the logo movies play (`skip_movies = 1` in `fotr.ini` skips them), then the
+to the current folder. To start it from the Dock instead, `make app` makes `~/Applications/FOTR.app`, a
+launcher that runs `build/bin/fotr` from this folder (its output goes to `build/fotr.log`); drag it to the Dock. A window opens; the logo movies play (`skip_movies = 1` in `fotr.ini` skips them), then the
 main menu. The first run writes `fotr.ini` with every setting commented; the F2 menu changes the common ones
 while you play.
 

@@ -8,6 +8,7 @@
 #   make test       lift the tested functions, compile them with runtime/ and tests/, run the tests
 #   make recomp     lift the whole program and compile it (build/obj/all.o)
 #   make port       link it with the runtime: build/bin/fotr, run as build/bin/fotr [unpackedISO]
+#   make app        a launcher app for the Dock: ~/Applications/FOTR.app (tools/make_app.sh)
 #   make census     what the lifter cannot translate yet
 #   make clean      remove build/
 #
@@ -34,7 +35,7 @@ LIFT      := $(PY) tools/lift.py
 
 TESTS := crt_leaf x87_math simd
 
-.PHONY: map test recomp port bilbo census clean
+.PHONY: map test recomp port bilbo census app clean
 
 # The function map (docs/setup.md): the analyzer, the XDK signatures matched against it, the analyzer again
 map: function-map/functions.json
@@ -131,6 +132,9 @@ bilbo:
 
 census:
 	$(LIFT) --census
+
+app:
+	sh tools/make_app.sh
 
 clean:
 	rm -rf $(B)
