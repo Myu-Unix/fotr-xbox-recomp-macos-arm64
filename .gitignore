@@ -31,3 +31,6 @@ build/
 # Local settings for the port (runtime/config.c): per user, never committed
 fotr.ini
 fotr.ini.tmp
+
+# App icon for make app (third-party art, not ours to redistribute)
+fotr-icon.png

@@ -126,7 +126,11 @@ build/bin/fotr
 
 Run it from the repository's folder: the settings file `fotr.ini` and the Xbox hard disk (saves) are kept relative
 to the current folder. To start it from the Dock instead, `make app` makes `~/Applications/FOTR.app`, a
-launcher that runs `build/bin/fotr` from this folder (its output goes to `build/fotr.log`); drag it to the Dock. A window opens; the logo movies play (`skip_movies = 1` in `fotr.ini` skips them), then the
+launcher that runs `build/bin/fotr` from this folder (its output goes to `build/fotr.log`); drag it to the Dock.
+For an icon, put a PNG at `fotr-icon.png` in the repository root (git-ignored) before `make app`, for instance
+[Icon Lord of the Rings - Fellowship of the Ring](https://www.deviantart.com/alexielios/art/Icon-Lord-of-the-Rings---Fellowship-of-the-Ring-522149568)
+by Alexielios (log in to DeviantArt to download it). It is not included here: it is the artist's work, with no
+licence given. A window opens; the logo movies play (`skip_movies = 1` in `fotr.ini` skips them), then the
 main menu. The first run writes `fotr.ini` with every setting commented; the F2 menu changes the common ones
 while you play.
 
