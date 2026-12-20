@@ -1,0 +1,33 @@
+# Game data and derived assets: copyrighted, large, never commit
+ISO/
+unpackedISO/
+extracted/
+extracted-log.txt
+.DS_Store
+__pycache__/
+.venv/
+
+# Analysis output generated from your own Default.xbe: rebuild with the pipeline in docs/setup.md
+# (analyze_xbe.py, tools/match_xdk.py, analyze_xbe.py). Never committed: it is derived from the game's code
+# (strings, resource names, disassembly) and from XbSymbolDatabase's ODbL signature data.
+function-map/
+
+# Local research notes that quote the game's text: not published
+docs/easter-eggs.md
+
+# Assistant instructions (local only)
+CLAUDE.md
+
+# Third-party checkouts (see docs/setup.md)
+third_party/
+
+# Build output: lifted C, objects, test programs, the port executable (see Makefile)
+build/
+
+# Game dumps dropped in the repository root
+*.7z
+*.iso
+
+# Local settings for the port (runtime/config.c): per user, never committed
+fotr.ini
+fotr.ini.tmp

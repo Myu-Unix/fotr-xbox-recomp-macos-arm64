@@ -1,0 +1,9 @@
+# Game functions that a runtime file wraps: tools/lift.py --wrap names their translation f_X_lifted as well, and the
+# runtime's own f_X calls it. One hex address per line.
+0x112F30    # TransitionToArea (script function): runtime/cheats.c, arena warp
+0x192BD0    # D3DDevice_Swap: runtime/cheats.c, the warp at a frame boundary
+0x194FC0    # Direct3D_CreateDevice: runtime/framerate.c, FOTR_60FPS
+0x0CE1A0    # the game's device setup: runtime/widescreen.c, records its object
+0x0B4670    # the player's nearest Ring target (hidden areas): runtime/cheats.c, FOTR_RINGLOG
+0x0D6950    # the game's frame timer: runtime/framerate.c, FOTR_FIXED_STEP
+0x077F9C    # srand: runtime/framerate.c, FOTR_FIXED_STEP's fixed seed
